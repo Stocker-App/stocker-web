@@ -1,84 +1,35 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '../services/api';
 import './Movimentacoes.css';
 
+const IMAGEM_PADRAO =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='135' viewBox='0 0 210 135'%3E%3Crect width='210' height='135' fill='%23ebd6c3'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23533b34' font-family='sans-serif' font-size='14'%3ESem imagem%3C/text%3E%3C/svg%3E";
+
 export default function Movimentacoes() {
   const [movimentacoes, setMovimentacoes] = useState([]);
-  const [produtos, setProdutos] = useState([]);
   const [filtro, setFiltro] = useState('TODOS');
   const [busca, setBusca] = useState('');
   const [filtroAberto, setFiltroAberto] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
-
-  // Estados do formulário de nova movimentação
-  const [formAberto, setFormAberto] = useState(false);
-  const [produtoId, setProdutoId] = useState('');
-  const [tipo, setTipo] = useState('ENTRADA');
-  const [quantidade, setQuantidade] = useState('1');
-  const [observacao, setObservacao] = useState('');
-  const [salvando, setSalvando] = useState(false);
-  const [erroForm, setErroForm] = useState('');
   const [sucesso, setSucesso] = useState('');
 
-  useEffect(() => {
-    carregarDados();
-  }, []);
-
-  async function carregarDados() {
+  const carregarDados = useCallback(async () => {
     setCarregando(true);
     setErro('');
     try {
-      const [paginaMovs, listaProdutos] = await Promise.all([
-        apiFetch('/movimentacoes?size=50&sort=data,desc'),
-        apiFetch('/movimentacoes/opcoes-produtos'),
-      ]);
+      const paginaMovs = await apiFetch('/movimentacoes?size=50&sort=data,desc');
       setMovimentacoes(paginaMovs.content || []);
-      setProdutos(listaProdutos || []);
-      if (listaProdutos?.length > 0 && !produtoId) {
-        setProdutoId(String(listaProdutos[0].id));
-      }
     } catch (err) {
       setErro(err.message || 'Não foi possível carregar as movimentações.');
     } finally {
       setCarregando(false);
     }
-  }
+  }, []);
 
-  async function registrarMovimentacao(e) {
-    e.preventDefault();
-    setErroForm('');
-    setSucesso('');
-
-    if (!produtoId || Number(quantidade) <= 0) {
-      setErroForm('Selecione um produto e informe uma quantidade maior que zero.');
-      return;
-    }
-
-    setSalvando(true);
-    try {
-      await apiFetch('/movimentacoes', {
-        method: 'POST',
-        body: JSON.stringify({
-          produtoId: Number(produtoId),
-          tipo,
-          quantidade: Number(quantidade),
-          observacao: observacao.trim() || null,
-        }),
-      });
-
-      setObservacao('');
-      setQuantidade('1');
-      setFormAberto(false);
-      setSucesso('Movimentação registrada com sucesso!');
-      await carregarDados();
-    } catch (err) {
-      // Aqui aparece automaticamente a mensagem do back-end (ex.: "Saldo insuficiente em estoque...")
-      setErroForm(err.message || 'Erro ao registrar movimentação.');
-    } finally {
-      setSalvando(false);
-    }
-  }
+  useEffect(() => {
+    carregarDados();
+  }, [carregarDados]);
 
   async function estornarMovimentacao(id) {
     if (!window.confirm('Deseja estornar esta movimentação e reverter o saldo?')) return;
@@ -171,88 +122,9 @@ export default function Movimentacoes() {
             onChange={(e) => setBusca(e.target.value)}
             aria-label="Buscar movimentação"
           />
-
-          <button
-            type="button"
-            className="btn-filtro ativo"
-            onClick={() => {
-              setErroForm('');
-              setFormAberto((prev) => !prev);
-            }}
-          >
-            {formAberto ? 'Fechar' : '+ Nova movimentação'}
-          </button>
         </header>
 
         {sucesso && <p className="mensagem-status">{sucesso}</p>}
-
-        {formAberto && (
-          <form
-            onSubmit={registrarMovimentacao}
-            className="card-movimentacao card-verde"
-            style={{ flexDirection: 'column', gap: '12px', marginBottom: '24px', alignItems: 'stretch' }}
-          >
-            <h2 style={{ margin: 0 }}>Registrar movimentação</h2>
-
-            <label>
-              Produto
-              <select
-                value={produtoId}
-                onChange={(e) => setProdutoId(e.target.value)}
-                required
-                style={{ width: '100%', padding: '10px', borderRadius: '8px', marginTop: '4px' }}
-              >
-                {produtos.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nome} (Saldo atual: {p.quantidadeAtual})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              Tipo
-              <select
-                value={tipo}
-                onChange={(e) => setTipo(e.target.value)}
-                style={{ width: '100%', padding: '10px', borderRadius: '8px', marginTop: '4px' }}
-              >
-                <option value="ENTRADA">Entrada</option>
-                <option value="SAIDA">Saída</option>
-              </select>
-            </label>
-
-            <label>
-              Quantidade
-              <input
-                type="number"
-                min="1"
-                value={quantidade}
-                onChange={(e) => setQuantidade(e.target.value)}
-                required
-                style={{ width: '100%', padding: '10px', borderRadius: '8px', marginTop: '4px' }}
-              />
-            </label>
-
-            <label>
-              Observação
-              <input
-                type="text"
-                maxLength={255}
-                placeholder="Ex.: Reposição de estoque ou venda"
-                value={observacao}
-                onChange={(e) => setObservacao(e.target.value)}
-                style={{ width: '100%', padding: '10px', borderRadius: '8px', marginTop: '4px' }}
-              />
-            </label>
-
-            {erroForm && <p style={{ color: '#a00000', fontWeight: 700, margin: 0 }}>{erroForm}</p>}
-
-            <button type="submit" className="btn-filtro-redondo" style={{ width: 'auto', borderRadius: '25px', padding: '12px 24px', height: 'auto' }} disabled={salvando}>
-              {salvando ? 'Salvando...' : 'Salvar movimentação'}
-            </button>
-          </form>
-        )}
 
         {carregando && <p className="mensagem-status">Carregando histórico...</p>}
 
@@ -283,8 +155,12 @@ export default function Movimentacoes() {
               >
                 <div className="card-imagem-box">
                   <img
-                    src={mov.imagemUrl || 'https://via.placeholder.com/210x135?text=Produto'}
+                    src={mov.imagemUrl || IMAGEM_PADRAO}
                     alt={mov.produtoNome}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = IMAGEM_PADRAO;
+                    }}
                   />
                 </div>
 

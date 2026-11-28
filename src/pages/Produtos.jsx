@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '../services/api';
 import './Produtos.css';
 
@@ -68,8 +67,6 @@ function normalizarCategorias(lista) {
 }
 
 function Produtos() {
-  const navigate = useNavigate();
-
   const [produtos, setProdutos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -85,14 +82,19 @@ function Produtos() {
   const [preco, setPreco] = useState('');
   const [categoriaId, setCategoriaId] = useState('');
   const [imagemUrl, setImagemUrl] = useState('');
+  const [quantidadeInicial, setQuantidadeInicial] = useState('');
+  const [estoqueMinimo, setEstoqueMinimo] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [erroForm, setErroForm] = useState('');
 
-  useEffect(() => {
-    carregarDados();
-  }, []);
+  const [produtoMovimentando, setProdutoMovimentando] = useState(null);
+  const [tipoMovimentacao, setTipoMovimentacao] = useState('ENTRADA');
+  const [quantidadeMovimentacao, setQuantidadeMovimentacao] = useState('1');
+  const [observacaoMovimentacao, setObservacaoMovimentacao] = useState('');
+  const [salvandoMovimentacao, setSalvandoMovimentacao] = useState(false);
+  const [erroMovimentacao, setErroMovimentacao] = useState('');
 
-  async function carregarDados() {
+  const carregarDados = useCallback(async () => {
     setCarregando(true);
     setErro('');
     try {
@@ -108,7 +110,11 @@ function Produtos() {
     } finally {
       setCarregando(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    carregarDados();
+  }, [carregarDados]);
 
   function abrirModalNovo() {
     setProdutoEditando(null);
@@ -116,6 +122,8 @@ function Produtos() {
     setPreco('');
     setCategoriaId('');
     setImagemUrl('');
+    setQuantidadeInicial('');
+    setEstoqueMinimo('');
     setErroForm('');
     setModalAberto(true);
   }
@@ -142,6 +150,10 @@ function Produtos() {
           : ''
     );
     setImagemUrl(produto.imagemUrl || '');
+    setQuantidadeInicial('');
+    setEstoqueMinimo(
+      produto.estoqueMinimo != null ? String(produto.estoqueMinimo) : ''
+    );
     setErroForm('');
     setModalAberto(true);
   }
@@ -151,6 +163,20 @@ function Produtos() {
     setModalAberto(false);
     setProdutoEditando(null);
     setErroForm('');
+  }
+
+  function abrirModalMovimentacao(produto) {
+    setProdutoMovimentando(produto);
+    setTipoMovimentacao('ENTRADA');
+    setQuantidadeMovimentacao('1');
+    setObservacaoMovimentacao('');
+    setErroMovimentacao('');
+  }
+
+  function fecharModalMovimentacao() {
+    if (salvandoMovimentacao) return;
+    setProdutoMovimentando(null);
+    setErroMovimentacao('');
   }
 
   async function excluirProduto(id) {
@@ -186,12 +212,26 @@ function Produtos() {
       return;
     }
 
+    const qtdInicial = quantidadeInicial.trim() === '' ? 0 : Number(quantidadeInicial);
+    if (!produtoEditando && (!Number.isInteger(qtdInicial) || qtdInicial < 0)) {
+      setErroForm('Informe uma quantidade inicial inteira maior ou igual a zero.');
+      return;
+    }
+
+    const minimo = estoqueMinimo.trim() === '' ? 0 : Number(estoqueMinimo);
+    if (!Number.isInteger(minimo) || minimo < 0) {
+      setErroForm('Informe um estoque mínimo inteiro maior ou igual a zero.');
+      return;
+    }
+
     const idNumerico = Number(categoriaId);
     const payload = {
       nome: nome.trim(),
       preco: Number(precoNumerico.toFixed(2)),
       categoriaId: Number.isNaN(idNumerico) ? categoriaId : idNumerico,
       imagemUrl: imagemUrl.trim() || null,
+      estoqueMinimo: minimo,
+      ...(!produtoEditando ? { quantidadeAtual: 0 } : {}),
     };
 
     setSalvando(true);
@@ -203,10 +243,23 @@ function Produtos() {
         });
         setSucesso('Produto atualizado com sucesso!');
       } else {
-        await apiFetch('/produtos', {
+        const criado = await apiFetch('/produtos', {
           method: 'POST',
           body: JSON.stringify(payload),
         });
+
+        if (qtdInicial > 0 && criado?.id) {
+          await apiFetch('/movimentacoes', {
+            method: 'POST',
+            body: JSON.stringify({
+              produtoId: criado.id,
+              tipo: 'ENTRADA',
+              quantidade: qtdInicial,
+              observacao: 'Estoque inicial',
+            }),
+          });
+        }
+
         setSucesso('Produto cadastrado com sucesso!');
       }
 
@@ -217,6 +270,52 @@ function Produtos() {
       setErroForm(err.message || 'Não foi possível salvar o produto.');
     } finally {
       setSalvando(false);
+    }
+  }
+
+  async function registrarMovimentacao(e) {
+    e.preventDefault();
+    if (!produtoMovimentando) return;
+
+    setErroMovimentacao('');
+    setSucesso('');
+
+    const quantidade = Number(quantidadeMovimentacao);
+    if (!Number.isInteger(quantidade) || quantidade <= 0) {
+      setErroMovimentacao('Informe uma quantidade inteira maior que zero.');
+      return;
+    }
+
+    const saldoAtual = produtoMovimentando.quantidadeAtual ?? 0;
+    if (tipoMovimentacao === 'SAIDA' && quantidade > saldoAtual) {
+      setErroMovimentacao(
+        `Saldo insuficiente em estoque. Disponível: ${saldoAtual}.`
+      );
+      return;
+    }
+
+    setSalvandoMovimentacao(true);
+    try {
+      await apiFetch('/movimentacoes', {
+        method: 'POST',
+        body: JSON.stringify({
+          produtoId: produtoMovimentando.id,
+          tipo: tipoMovimentacao,
+          quantidade,
+          observacao: observacaoMovimentacao.trim() || null,
+        }),
+      });
+
+      const acaoTexto = tipoMovimentacao === 'ENTRADA' ? 'Entrada' : 'Saída';
+      setSucesso(
+        `${acaoTexto} de ${quantidade} ${quantidade === 1 ? 'unidade' : 'unidades'} em "${produtoMovimentando.nome}" registrada com sucesso!`
+      );
+      setProdutoMovimentando(null);
+      await carregarDados();
+    } catch (err) {
+      setErroMovimentacao(err.message || 'Não foi possível registrar a movimentação.');
+    } finally {
+      setSalvandoMovimentacao(false);
     }
   }
 
@@ -305,7 +404,7 @@ function Produtos() {
             <h3>{produto.nome}</h3>
             <p className="preco">{formatarPreco(produto.preco)}</p>
             <p className="categoria">{produto.categoriaNome || 'Sem categoria'}</p>
-            <span className="quantidade">
+            <span className={`quantidade ${produto.estoqueBaixo ? 'alerta' : ''}`}>
               Estoque: {produto.quantidadeAtual ?? 0}
             </span>
 
@@ -319,8 +418,9 @@ function Produtos() {
               </button>
               <button
                 type="button"
-                title="Movimentação"
-                onClick={() => navigate('/movimentacoes')}
+                title="Movimentar estoque"
+                aria-label={`Movimentar estoque de ${produto.nome}`}
+                onClick={() => abrirModalMovimentacao(produto)}
               >
                 💲
               </button>
@@ -408,6 +508,27 @@ function Produtos() {
                 ))}
               </select>
 
+              <div className="campo-duplo">
+                {!produtoEditando && (
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="Estoque inicial (opcional)"
+                    value={quantidadeInicial}
+                    onChange={(e) => setQuantidadeInicial(e.target.value)}
+                  />
+                )}
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="Estoque mínimo (opcional)"
+                  value={estoqueMinimo}
+                  onChange={(e) => setEstoqueMinimo(e.target.value)}
+                />
+              </div>
+
               {erroForm && <p className="erro-modal">{erroForm}</p>}
 
               <div className="acoes-modal">
@@ -430,6 +551,120 @@ function Produtos() {
           </form>
         </div>
       )}
+
+      {produtoMovimentando && (() => {
+        const saldoAtual = produtoMovimentando.quantidadeAtual ?? 0;
+        const qtdNumero = Number(quantidadeMovimentacao);
+        const qtdValida = Number.isInteger(qtdNumero) && qtdNumero > 0;
+        const saldoPrevisto = qtdValida
+          ? tipoMovimentacao === 'ENTRADA'
+            ? saldoAtual + qtdNumero
+            : saldoAtual - qtdNumero
+          : saldoAtual;
+
+        return (
+          <div className="sobreposicao-modal" onClick={fecharModalMovimentacao}>
+            <form
+              className="modal-produto"
+              onSubmit={registrarMovimentacao}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="area-imagem">
+                <img
+                  src={produtoMovimentando.imagemUrl || IMAGEM_PADRAO}
+                  alt={produtoMovimentando.nome}
+                  className="preview-imagem"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = IMAGEM_PADRAO;
+                  }}
+                />
+                <strong className="mov-produto-nome">{produtoMovimentando.nome}</strong>
+                <span className="estoque-badge-modal">
+                  Estoque atual: {saldoAtual}
+                </span>
+                <span
+                  className={`estoque-badge-modal ${
+                    saldoPrevisto < 0 ? 'invalido' : ''
+                  }`}
+                >
+                  Novo estoque: {saldoPrevisto}
+                </span>
+              </div>
+
+              <div className="area-campos">
+                <h2 className="titulo-modal">Movimentar estoque</h2>
+
+                <div className="tipo-mov-opcoes">
+                  <button
+                    type="button"
+                    className={`tipo-mov-btn entrada ${
+                      tipoMovimentacao === 'ENTRADA' ? 'ativo' : ''
+                    }`}
+                    onClick={() => {
+                      setTipoMovimentacao('ENTRADA');
+                      setErroMovimentacao('');
+                    }}
+                  >
+                    + Entrada
+                  </button>
+                  <button
+                    type="button"
+                    className={`tipo-mov-btn saida ${
+                      tipoMovimentacao === 'SAIDA' ? 'ativo' : ''
+                    }`}
+                    onClick={() => {
+                      setTipoMovimentacao('SAIDA');
+                      setErroMovimentacao('');
+                    }}
+                  >
+                    − Saída
+                  </button>
+                </div>
+
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  placeholder="Quantidade"
+                  value={quantidadeMovimentacao}
+                  onChange={(e) => setQuantidadeMovimentacao(e.target.value)}
+                  required
+                />
+
+                <input
+                  type="text"
+                  maxLength={255}
+                  placeholder="Observação (ex.: Reposição ou venda)"
+                  value={observacaoMovimentacao}
+                  onChange={(e) => setObservacaoMovimentacao(e.target.value)}
+                />
+
+                {erroMovimentacao && (
+                  <p className="erro-modal">{erroMovimentacao}</p>
+                )}
+
+                <div className="acoes-modal">
+                  <button
+                    type="button"
+                    onClick={fecharModalMovimentacao}
+                    disabled={salvandoMovimentacao}
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" disabled={salvandoMovimentacao}>
+                    {salvandoMovimentacao
+                      ? 'Registrando...'
+                      : tipoMovimentacao === 'ENTRADA'
+                        ? 'Registrar entrada'
+                        : 'Registrar saída'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        );
+      })()}
     </section>
   );
 }
