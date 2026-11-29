@@ -1,18 +1,5 @@
 
 /* =========================================
-   FONTE AKSEN EXPANDED
-   ========================================= */
-
-/* Coloque o arquivo da fonte em public/fonts */
-@font-face {
-    font-family: 'Aksen Expanded';
-    src: url('/fonts/Aksen Expanded Medium-Trial.woff2') format('woff2');
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-}
-
-/* =========================================
    SIDEBAR PRINCIPAL
    ========================================= */
 
@@ -73,9 +60,14 @@
     margin: 0;
 
     color: #e1cbba;
-
-    font-family: 'Aksen Expanded', sans-serif;
-    font-size: 30px;
+@font-face {
+    font-family: 'Aksen Expanded';
+    src: url('/fonts/Aksen Expanded Medium-Trial.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+    font-size: 35px;
     font-weight: 400;
 
     white-space: nowrap;
@@ -215,7 +207,7 @@
     border: 1px solid #ffead9;
     border-radius: 11px;
 
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 40px 40px rgba(0, 0, 0, 0.40);
 
     pointer-events: none;
 
