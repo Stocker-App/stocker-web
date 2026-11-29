@@ -316,3 +316,27 @@ body {
     height: 160px;
   }
 }
+/* Botão de lixeira para limpar histórico */
+.btn-limpar-historico {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: #260e0a;
+  color: #ffffff;
+  border: none;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-limpar-historico:hover {
+  background-color: #3d1812;
+  transform: scale(1.05);
+  letter-spacing: normal;
+}

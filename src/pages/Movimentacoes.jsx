@@ -44,6 +44,22 @@ export default function Movimentacoes() {
     }
   }
 
+  async function limparHistorico() {
+    if (movimentacoes.length === 0) return;
+    if (!window.confirm('Deseja apagar todo o histórico de movimentações?')) {
+      return;
+    }
+    setErro('');
+    setSucesso('');
+    try {
+      await apiFetch('/movimentacoes', { method: 'DELETE' });
+      setMovimentacoes([]);
+      setSucesso('Histórico de movimentações apagado com sucesso!');
+    } catch (err) {
+      setErro(err.message || 'Não foi possível apagar o histórico.');
+    }
+  }
+
   function selecionarFiltro(novoFiltro) {
     setFiltro(novoFiltro);
     setFiltroAberto(false);
@@ -122,6 +138,31 @@ export default function Movimentacoes() {
             onChange={(e) => setBusca(e.target.value)}
             aria-label="Buscar movimentação"
           />
+          <button
+            type="button"
+            className="btn-limpar-historico"
+            onClick={limparHistorico}
+            title="Apagar histórico de movimentações"
+            aria-label="Apagar histórico de movimentações"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6l-1 14H6L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
+          </button>
         </header>
 
         {sucesso && <p className="mensagem-status">{sucesso}</p>}
