@@ -1,6 +1,7 @@
 import './App.css'
 import Movimentacoes from './pages/Movimentacoes';
 import Produtos from './pages/Produtos';
+import Categorias from './pages/Categorias';
 import {BrowserRouter, Routes, Route} from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Home from './pages/Home.jsx'
@@ -48,6 +49,9 @@ function App() {
 
               {/* Rota da tela de movimentações */}
               <Route path="/movimentacoes" element={<Movimentacoes />} />
+
+              {/* Rota da tela de categorias */}
+              <Route path="/categorias" element={<Categorias />} />
 
               {/* Outras rotas serão adicionadas aqui */}
 

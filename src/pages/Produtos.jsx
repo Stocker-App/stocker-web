@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../services/api';
 import './Produtos.css';
 
@@ -67,6 +68,7 @@ function normalizarCategorias(lista) {
 }
 
 function Produtos() {
+  const navigate = useNavigate();
   const [produtos, setProdutos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -366,7 +368,8 @@ function Produtos() {
           type="button"
           className="btn-engrenagem"
           title="Categorias"
-          onClick={() => alert('Tela de categorias em breve!')}
+          aria-label="Gerenciar categorias"
+          onClick={() => navigate('/categorias')}
         >
           ⚙️
         </button>

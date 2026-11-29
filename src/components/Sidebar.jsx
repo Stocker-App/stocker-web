@@ -47,6 +47,9 @@ export default function Sidebar() {
             <NavLink to="/movimentacoes" className="sidebar-link">
                 Movimentações
             </NavLink>
+            <NavLink to="/categorias" className="sidebar-link">
+                Categorias
+            </NavLink>
         </nav>
 
         <div className="sidebar-footer">
