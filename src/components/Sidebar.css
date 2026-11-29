@@ -1,126 +1,367 @@
+
+/* =========================================
+   FONTE AKSEN EXPANDED
+   ========================================= */
+
+/* Coloque o arquivo da fonte em public/fonts */
+@font-face {
+    font-family: 'Aksen Expanded';
+    src: url('/fonts/Aksen Expanded Medium-Trial.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* =========================================
+   SIDEBAR PRINCIPAL
+   ========================================= */
+
 .sidebar {
-    width: 250px;
+    box-sizing: border-box;
+
+    width: 360px;
+    min-width: 360px;
+    flex: 0 0 360px;
+
+    height: 100vh;
     min-height: 100vh;
+
     background-color: #593c33;
     color: #fff;
-    padding: 20px;
-    display:flex;
+
+    padding: 26px;
+
+    display: flex;
     flex-direction: column;
-    transition: width 0.3s ease-in-out;
+
+    overflow-y: auto;
+
+    transition:
+        width 0.3s ease,
+        min-width 0.3s ease,
+        flex-basis 0.3s ease,
+        padding 0.3s ease;
 }
 
-.sidebar-retraida {
-    width: 65px;
-    padding: 20px 10px;
-}
-
-/*Oculta tudo menos o botão de expandir a barra, quando ela está retraida*/
-.sidebar-retraida .sidebar-header h2,
-.sidebar-retraida .sidebar-nav,
-.sidebar-retraida .sidebar-footer {
-  display: none;
-}
+/* =========================================
+   CABEÇALHO E LOGO
+   ========================================= */
 
 .sidebar-header {
+    position: relative;
+
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
+
+    height: 130px;
+    min-height: 130px;
+
+    margin-bottom: 24px;
 }
+
+/* Nome Stocker */
+
+.sidebar-header h2 {
+    position: absolute;
+
+    top: 70px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    margin: 0;
+
+    color: #e1cbba;
+
+    font-family: 'Aksen Expanded', sans-serif;
+    font-size: 30px;
+    font-weight: 400;
+
+    white-space: nowrap;
+}
+
+/* Botão de recolher */
 
 .retract-button {
-    background: none;
-    border: none;
-    color: #fff;
-    font-size: 14px;
-    cursor: pointer;
-    box-shadow: none;
-    padding: 5px 10px;
-}
+    position: absolute;
+    top: 18px;
+    right: 0;
 
-.sidebar-nav {
+    width: 36px;
+    height: 34px;
+
+    padding: 4px;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 30px;
+    justify-content: space-around;
+    align-items: flex-end;
+
+    cursor: pointer;
 }
 
-.sidebar-nav a {
+/* Linhas do menu hambúrguer */
+
+.retract-button span {
+    display: block;
+
+    width: 35px;
+    height: 2px;
+
+    background-color: #e1cbba;
+    border-radius: 2px;
+
+    transition: all 0.25s ease;
+}
+
+.retract-button:hover span {
+    width: 29px;
+}
+
+/* =========================================
+   MENU DE NAVEGAÇÃO
+   ========================================= */
+
+.sidebar-nav {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+/* Botões */
+
+.sidebar-nav .sidebar-link {
+    box-sizing: border-box;
+
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    min-height: 67px;
+
+    padding: 12px 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid transparent;
+    border-radius: 11px;
+
+    background-color: #694d44;
+
     color: #fff;
     text-decoration: none;
-    padding: 10px 15px;
-    border-radius: 5px;
-    background-color: #694d44;
-    transition: background-color 0.3s ease-in-out;
+    text-align: center;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease;
 }
 
-.sidebar-nav a:hover {
-    background-color: #7a5c4f;
+/* Efeito ao passar o mouse */
+
+.sidebar-nav .sidebar-link:hover {
+    background-color: #76564b;
 }
 
-.sidebar-nav a.active {
+/* Pequena animação ao clicar */
+
+.sidebar-nav .sidebar-link:active {
+    transform: scale(0.97);
+}
+
+/* Link selecionado:
+   o fundo é feito pelo indicador animado */
+
+.sidebar-nav .sidebar-link.active {
+    background-color: transparent;
+    border-color: transparent;
+
+    color: #fff;
+    font-weight: 700;
+}
+
+/* =========================================
+   INDICADOR ANIMADO
+   ========================================= */
+
+.sidebar-indicator {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    z-index: 0;
+
     background-color: #260808;
+
     border: 1px solid #ffead9;
-    
+    border-radius: 11px;
+
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+
+    pointer-events: none;
+
+    transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.28s ease,
+        height 0.28s ease,
+        opacity 0.2s ease;
 }
 
-.sidebar-nav a.active:hover {
-    background-color: #3d0d0d;
-}
+/* =========================================
+   RODAPÉ
+   ========================================= */
 
 .sidebar-footer {
     margin-top: auto;
     margin-bottom: 10px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .sidebar-usuario {
-    color: #ffead9;
+    color: #e1cbba;
+
     font-size: 14px;
-    margin-bottom: 10px;
+    font-weight: 500;
+
+    margin: 0 0 5px;
+
     text-align: center;
     opacity: 0.9;
 }
 
 .logout-button {
     width: 100%;
-    background-color: #500000;
+
+    background-color: #694d44;
     color: #fff;
-    border: 0;
-    padding: 10px;
+
+    border: none;
+    border-radius: 8px;
+
+    padding: 12px;
+
     cursor: pointer;
-    transition: background-color 0.3s ease-in-out transform 200ms ease-in-out;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.15s ease;
 }
 
-/*Adaptabilidade para o celular*/
+.logout-button:hover {
+    background-color: #76564b;
+}
+
+.logout-button:active {
+    transform: scale(0.97);
+}
+
+/* =========================================
+   SIDEBAR RECOLHIDA
+   ========================================= */
+
+.sidebar-retraida {
+    width: 80px;
+    min-width: 80px;
+    flex-basis: 80px;
+
+    padding: 24px 12px;
+}
+
+.sidebar-retraida .sidebar-header {
+    height: 42px;
+    min-height: 42px;
+    margin-bottom: 0;
+}
+
+.sidebar-retraida .sidebar-header h2,
+.sidebar-retraida .sidebar-nav,
+.sidebar-retraida .sidebar-footer {
+    display: none;
+}
+
+/* =========================================
+   RESPONSIVIDADE
+   ========================================= */
+
 @media (max-width: 768px) {
-    .sidebar {
+
+    .sidebar,
+    .sidebar.sidebar-retraida {
         position: fixed;
+
         bottom: 0;
         left: 0;
+
         width: 100%;
-        height: 60px;
-        padding: 5px 15px;
-        min-height: auto;
+        min-width: 0;
+        flex: 0 0 65px;
+
+        height: 65px;
+        min-height: 65px;
+
+        padding: 5px 12px;
+
         flex-direction: row;
         justify-content: space-around;
+
         z-index: 1000;
     }
-    
+
     .sidebar-header {
         display: none;
     }
 
-    .sidebar-nav {
+    .sidebar-nav,
+    .sidebar-retraida .sidebar-nav {
+        display: flex;
+
         flex-direction: row;
-        gap: 10px;
-        margin-top: 0;
+        align-items: center;
+
+        gap: 8px;
+
+        width: 100%;
+        height: 100%;
+        margin: 0;
+
+        overflow-x: auto;
     }
 
-    .sidebar-nav a {
-        padding: 5px 10px;
+    .sidebar-nav .sidebar-link {
+        flex: 0 0 auto;
+
+        width: auto;
+        min-height: 48px;
+
+        padding: 8px 16px;
+
+        white-space: nowrap;
     }
 
-    .sidebar-footer {
-        margin-top: 0;
-        margin-bottom: 0;
+    .sidebar-footer,
+    .sidebar-retraida .sidebar-footer {
+        display: none;
     }
 }
