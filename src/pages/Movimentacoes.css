@@ -193,7 +193,6 @@ body {
   font-size: 16px;
   font-weight: 500;
   box-shadow: 0 12px 28px rgba(24, 8, 5, 0.32), 0 4px 10px rgba(0, 0, 0, 0.16);
-  outline: none;
   transform: none;
   transition: box-shadow 0.2s ease;
 }

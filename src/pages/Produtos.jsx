@@ -336,7 +336,9 @@ function Produtos() {
   return (
     <section className="pagina-produtos">
       <div className="barra-busca">
+        <label className="visually-hidden" htmlFor="busca-produtos">Buscar produtos</label>
         <input
+          id="busca-produtos"
           type="text"
           placeholder="Busque por um produto"
           value={busca}
@@ -415,6 +417,7 @@ function Produtos() {
               <button
                 type="button"
                 title="Editar"
+                aria-label={`Editar ${produto.nome}`}
                 onClick={() => abrirModalEditar(produto)}
               >
                 ✏️
@@ -430,6 +433,7 @@ function Produtos() {
               <button
                 type="button"
                 title="Excluir"
+                aria-label={`Excluir ${produto.nome}`}
                 onClick={() => excluirProduto(produto.id)}
               >
                 🗑️
@@ -443,6 +447,7 @@ function Produtos() {
         type="button"
         className="botao-mais"
         title="Adicionar produto"
+        aria-label="Adicionar produto"
         onClick={abrirModalNovo}
       >
         +
@@ -482,7 +487,11 @@ function Produtos() {
                 {produtoEditando ? 'Editar produto' : 'Novo produto'}
               </h2>
 
+              <label className="visually-hidden" htmlFor="produto-nome">
+                Nome do produto
+              </label>
               <input
+                id="produto-nome"
                 type="text"
                 placeholder="Nome"
                 value={nome}
@@ -490,7 +499,11 @@ function Produtos() {
                 required
               />
 
+              <label className="visually-hidden" htmlFor="produto-preco">
+                Preço
+              </label>
               <input
+                id="produto-preco"
                 type="text"
                 placeholder="Digite um preço (ex.: 1500,00)"
                 value={preco}
@@ -498,7 +511,11 @@ function Produtos() {
                 required
               />
 
+              <label className="visually-hidden" htmlFor="produto-categoria">
+                Categoria
+              </label>
               <select
+                id="produto-categoria"
                 value={categoriaId}
                 onChange={(e) => setCategoriaId(e.target.value)}
                 required
@@ -513,16 +530,26 @@ function Produtos() {
 
               <div className="campo-duplo">
                 {!produtoEditando && (
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    placeholder="Estoque inicial (opcional)"
-                    value={quantidadeInicial}
-                    onChange={(e) => setQuantidadeInicial(e.target.value)}
-                  />
+                  <>
+                    <label className="visually-hidden" htmlFor="estoque-inicial">
+                      Estoque inicial (opcional)
+                    </label>
+                    <input
+                      id="estoque-inicial"
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="Estoque inicial (opcional)"
+                      value={quantidadeInicial}
+                      onChange={(e) => setQuantidadeInicial(e.target.value)}
+                    />
+                  </>
                 )}
+                <label className="visually-hidden" htmlFor="estoque-minimo">
+                  Estoque mínimo (opcional)
+                </label>
                 <input
+                  id="estoque-minimo"
                   type="number"
                   min="0"
                   step="1"
@@ -604,6 +631,7 @@ function Produtos() {
                     className={`tipo-mov-btn entrada ${
                       tipoMovimentacao === 'ENTRADA' ? 'ativo' : ''
                     }`}
+                    aria-pressed={tipoMovimentacao === 'ENTRADA'}
                     onClick={() => {
                       setTipoMovimentacao('ENTRADA');
                       setErroMovimentacao('');
@@ -616,6 +644,7 @@ function Produtos() {
                     className={`tipo-mov-btn saida ${
                       tipoMovimentacao === 'SAIDA' ? 'ativo' : ''
                     }`}
+                    aria-pressed={tipoMovimentacao === 'SAIDA'}
                     onClick={() => {
                       setTipoMovimentacao('SAIDA');
                       setErroMovimentacao('');
@@ -625,7 +654,11 @@ function Produtos() {
                   </button>
                 </div>
 
+                <label className="visually-hidden" htmlFor="quantidade-movimentacao">
+                  Quantidade
+                </label>
                 <input
+                  id="quantidade-movimentacao"
                   type="number"
                   min="1"
                   step="1"
@@ -635,7 +668,11 @@ function Produtos() {
                   required
                 />
 
+                <label className="visually-hidden" htmlFor="observacao-movimentacao">
+                  Observação (opcional)
+                </label>
                 <input
+                  id="observacao-movimentacao"
                   type="text"
                   maxLength={255}
                   placeholder="Observação (ex.: Reposição ou venda)"

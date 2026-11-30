@@ -24,7 +24,6 @@
   background-color: #ebd6c3;
   color: #29110e;
   font-size: 16px;
-  outline: none;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
   box-sizing: border-box;
 }
@@ -232,7 +231,6 @@
   color: #29110e;
   font-size: 15px;
   text-align: center;
-  outline: none;
 }
 
 .acoes-modal {

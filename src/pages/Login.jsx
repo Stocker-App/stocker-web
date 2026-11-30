@@ -66,12 +66,12 @@ export default function Login() {
         <form onSubmit={handleSubmit}>
 
           <div>
-            <label htmlFor="username"></label>
+            <label className="visually-hidden" htmlFor="username">Nome de usuário</label>
             <input type="text" id="username" name="username" required placeholder="Nome de usuário" value={username} onChange={(e) => setUsername(e.target.value)} />
           </div>
 
           <div>
-            <label htmlFor="password"></label>
+            <label className="visually-hidden" htmlFor="password">Senha</label>
             <input type="password" id="password" name="password" required placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
 

@@ -24,7 +24,6 @@
   transition: box-shadow 200ms ease-in-out, transform 200ms ease-in-out, background-color 200ms ease-in-out;
 }
 .login-container input:focus {
-  outline: none;
   box-shadow: 7px 5px 15px #000000b9;
   transform: scale(1.04);
 }
