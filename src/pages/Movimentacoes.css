@@ -10,28 +10,27 @@ body {
   height: 100%;
   background-color: #c8a588;
   background-image: none;
-  overflow: hidden; /* evita barra dupla; a rolagem fica limpa dentro de .movimentacoes-conteudo */
+  overflow: hidden;
 }
 
-/* Container principal travado na altura da tela */
+/* Container principal */
 .layout-container {
   display: flex;
   min-height: 100vh;
-  width: 100vw;
-  max-width: 100%;
+  width: 100%;
   background-color: #c8a588;
-  /* ícones pequenos */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23260e0a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='0.12'%3E%3Cg transform='translate(28 28) rotate(-18)'%3E%3Crect x='-10' y='-8' width='20' height='5' rx='1'/%3E%3Cpath d='M-8 -3v11h16V-3M-3 2h6'/%3E%3C/g%3E%3Cg transform='translate(88 84) rotate(16)'%3E%3Crect x='-10' y='-8' width='20' height='5' rx='1'/%3E%3Cpath d='M-8 -3v11h16V-3M-3 2h6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 120px 120px;
 }
 
-/* Área com rolagem (acompanha automaticamente o abrir/fechar da sidebar) */
+/* Área com rolagem: acompanha o espaço livre ao lado da sidebar */
 .movimentacoes-conteudo {
   flex: 1;
   min-width: 0;
+  width: 100%;
   height: 100vh;
-  padding: 36px 48px 64px 48px;
+  padding: 36px 40px 64px 40px;
   overflow-y: auto;
   overflow-x: hidden;
   scroll-behavior: smooth;
@@ -77,15 +76,14 @@ body {
   }
 }
 
-/* Topo centralizado acompanhando a largura dos cards */
+/* Topo ocupando a largura disponível junto com a sidebar */
 .movimentacoes-topo {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: 20px;
   width: 100%;
-  max-width: 980px;
-  margin: 0 auto 36px auto;
+  margin: 0 0 36px 0;
   position: relative;
   z-index: 30;
 }
@@ -185,7 +183,7 @@ body {
 /* Barra de pesquisa */
 .layout-container .input-pesquisa {
   flex: 1;
-  max-width: 720px;
+  min-width: 0;
   background-color: #ffffff;
   color: #260e0a;
   border: none;
@@ -242,14 +240,13 @@ body {
   letter-spacing: normal;
 }
 
-/* Lista de cards centralizada */
+/* Lista de cards ocupando a largura disponível */
 .lista-movimentacoes {
   display: flex;
   flex-direction: column;
   gap: 28px;
   width: 100%;
-  max-width: 980px;
-  margin: 0 auto;
+  margin: 0;
   position: relative;
   z-index: 2;
 }
@@ -257,6 +254,7 @@ body {
 .card-movimentacao {
   display: flex;
   align-items: center;
+  width: 100%;
   padding: 24px 36px;
   border-radius: 32px;
   box-shadow: 0 16px 34px rgba(24, 8, 5, 0.34), 0 6px 14px rgba(0, 0, 0, 0.20);
@@ -329,6 +327,7 @@ body {
 
 .mensagem-status,
 .mensagem-erro {
+  width: 100%;
   text-align: center;
   color: #260e0a;
   font-weight: 600;
