@@ -134,7 +134,7 @@ A API retorna erros JSON com os campos `status`, `error`, `message`,
 
 Configure `VITE_API_URL` no ambiente de build com a URL pública da API. A API deve permitir a origem do site via CORS e, quando publicado, ser acessada por HTTPS. Não use `localhost` na configuração de produção.
 
-**URL do app publicado:** (ainda falta fazer o deploy para preencher)
+**URL do app publicado:**: <https://stocker-web-three.vercel.app/>
 
 ## Equipe
 
