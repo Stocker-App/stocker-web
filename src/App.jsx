@@ -2,10 +2,8 @@ import './App.css'
 import Movimentacoes from './pages/Movimentacoes';
 import Produtos from './pages/Produtos';
 import Categorias from './pages/Categorias';
-import {BrowserRouter, Routes, Route} from 'react-router-dom'
+import {BrowserRouter, Routes, Route, Navigate} from 'react-router-dom'
 import Login from './pages/Login.jsx'
-import Home from './pages/Home.jsx'
-import Home2 from './pages/Home2.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import NotFound from './pages/NotFound.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
@@ -35,11 +33,8 @@ function App() {
             </ProtectedRoute>
             }
             >
-              {/* Rota da página inicial */}
-              <Route path="/" element={<Home />} />
-
-              {/* Rota da página inicial 2 (só para testes)*/}
-              <Route path="/home2" element={<Home2 />} />
+              {/* Rota inicial, que redireciona para o dashboard */}
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
               {/* Rota da tela de dashboard */}
               <Route path="/dashboard" element={<Dashboard />} />

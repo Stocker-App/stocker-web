@@ -102,14 +102,6 @@ export default function Sidebar() {
 
       {/* Navegação com todas as rotas originais */}
       <nav className="sidebar-nav" ref={navRef}>
-        <NavLink to="/" end className="sidebar-link">
-          Início
-        </NavLink>
-
-        <NavLink to="/home2" className="sidebar-link">
-          Início 2
-        </NavLink>
-
         <NavLink to="/dashboard" className="sidebar-link">
           Dashboard
         </NavLink>
