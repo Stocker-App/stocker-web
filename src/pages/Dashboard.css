@@ -8,8 +8,17 @@
   --cor-trilho: #694d44;
   --cor-alerta: #f2b8a0;
 
+  box-sizing: border-box;
   width: 100%; /* MUDOU: ocupa toda a largura (antes: max-width: 1100px) */
+  height: calc(100vh - 60px);
+  overflow-x: hidden;
+  overflow-y: auto;
   color: var(--cor-escura);
+}
+
+.dashboard:focus-visible {
+  outline: 3px solid var(--cor-escura);
+  outline-offset: -3px;
 }
 
 /* .dashboard h1 / h2 vencem os h1 / h2 globais do Login.css por especificidade */
@@ -231,6 +240,10 @@
 }
 
 @media (max-width: 768px) {
+  .dashboard {
+    height: calc(100vh - 110px);
+  }
+
   .dash-kpis {
     grid-template-columns: repeat(2, 1fr);
   }

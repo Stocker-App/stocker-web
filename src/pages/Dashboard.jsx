@@ -236,7 +236,7 @@ export default function Dashboard() {
   });
 
   return (
-    <div className="dashboard">
+    <div className="dashboard" role="region" aria-label="Painel do dashboard" tabIndex={0}>
       <header className="dash-cabecalho">
         <h1>Visão geral</h1>
         <p>{hoje}</p>

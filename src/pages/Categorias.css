@@ -2,7 +2,7 @@
 
   flex-direction: column;
   box-sizing: border-box;
-  min-height: 100vh;
+  height: calc(100vh - 60px);
   flex: 1;
   overflow-y: auto;
   padding: 40px clamp(20px, 5vw, 64px);
@@ -232,5 +232,11 @@
 
   .categorias-botao-principal {
     width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .pagina-categorias {
+    height: calc(100vh - 110px);
   }
 }
