@@ -60,13 +60,12 @@
     margin: 0;
 
     color: #e1cbba;
-@font-face {
-    font-family: 'Aksen Expanded';
-    src: url('/fonts/Aksen Expanded Medium-Trial.woff2') format('woff2');
+
+    font-family: "Special Gothic Expanded One", sans-serif;
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-}
+
     font-size: 35px;
     font-weight: 400;
 
